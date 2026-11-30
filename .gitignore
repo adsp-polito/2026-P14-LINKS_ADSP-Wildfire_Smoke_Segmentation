@@ -1,8 +1,11 @@
 # Datasets and archives
 downloads/
 goes16_dataset/
+sample_data/
 data/
 datasets/
+coords/
+subsample.pkl
 train/
 train_masks/
 valid/
@@ -13,8 +16,7 @@ test_masks/
 *.rar
 *.7z
 
-# Model checkpoints and weights
-checkpoints/
+# Model checkpoints and weights (keep checkpoints/checkpoint_* deliverables trackable)
 *.pth
 *.pt
 *.ckpt
@@ -23,6 +25,7 @@ checkpoints/
 # Credentials and local configuration
 .env
 kaggle.json
+configs/paths.local.yaml
 secrets/
 *.key
 
