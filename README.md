@@ -18,8 +18,6 @@ Cross-sensor wildfire smoke segmentation: training on **GOES ABI (SmokeViz, USA)
 │   ├── Smoke Unet.ipynb                         # Warm-up U-Net binary baseline
 │   ├── smokeviz_understand_data.ipynb           # SmokeViz (Zenodo 10946629) full audit
 │   └── eumetsat_mtg_retrieval.ipynb             # MTG-FCI retrieval & EMSR921 smoke check
-├── scripts/
-│   └── test_eumetsat_retrieval.py               # EUMETSAT v2 auth & FCI search check
 ├── src/
 │   ├── config.py                                # Portable path & config loader
 │   └── eumetsat/
@@ -35,7 +33,4 @@ Cross-sensor wildfire smoke segmentation: training on **GOES ABI (SmokeViz, USA)
    pip install -r requirements.txt
    ```
 2. Copy `configs/paths.example.yaml` to `configs/paths.local.yaml` and update the local dataset paths (or set `SMOKEVIZ_DATA_DIR`, `SMOKEVIZ_COORDS_DIR`, `SMOKEVIZ_METADATA_PATH`).
-3. For EUMETSAT MTG-FCI retrieval (`eumdac >= 4.0.0`, OAuth2 v2), set `EUMDAC_USER` and `EUMDAC_PW` in your environment (or Colab Secrets) and test with:
-   ```bash
-   python -m scripts.test_eumetsat_retrieval
-   ```
+3. For EUMETSAT MTG-FCI retrieval (`eumdac >= 4.0.0`, OAuth2 v2), set `EUMDAC_USER` and `EUMDAC_PW` in your environment (or Colab Secrets).
