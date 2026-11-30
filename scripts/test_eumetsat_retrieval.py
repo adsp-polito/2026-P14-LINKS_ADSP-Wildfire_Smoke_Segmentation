@@ -1,7 +1,7 @@
 """Quick smoke test for EUMETSAT Data Store authentication and MTG-FCI search.
 
 Usage:
-  1. Set EUMETSAT_CONSUMER_KEY and EUMETSAT_CONSUMER_SECRET in your environment.
+  1. Set EUMDAC_USER and EUMDAC_PW in your environment (EUMETSAT User Portal credentials).
   2. Run: python -m scripts.test_eumetsat_retrieval
 """
 
