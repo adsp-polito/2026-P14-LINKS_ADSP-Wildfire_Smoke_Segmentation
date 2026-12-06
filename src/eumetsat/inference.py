@@ -142,6 +142,7 @@ def discover_checkpoints(search_dirs: list[Path]) -> list[Path]:
         "multiclass_ce_dice_best.pt",
         "ordinal_dice_focal_best.pt",
         "ordinal_bce_dice_best.pt",
+        "multiclass_none5.pt",
         "multiclass.pt",
         "ordinal.pt",
         "binary.pt",
