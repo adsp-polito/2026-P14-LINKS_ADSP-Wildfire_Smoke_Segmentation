@@ -147,9 +147,9 @@ def discover_checkpoints(search_dirs: list[Path]) -> list[Path]:
         "binary.pt",
         "best.pth",
     ]
-    found: list[Path] = []
+    found: list[tuple[int, Path]] = []
     seen: set[Path] = set()
-    for d in search_dirs:
+    for dir_idx, d in enumerate(search_dirs):
         p = Path(d)
         if not p.exists():
             continue
@@ -158,15 +158,18 @@ def discover_checkpoints(search_dirs: list[Path]) -> list[Path]:
                 rf = f.resolve()
                 if rf not in seen:
                     seen.add(rf)
-                    found.append(f)
+                    found.append((dir_idx, f))
 
-    def _rank(path: Path) -> tuple[int, str]:
+    def _rank(item: tuple[int, Path]) -> tuple[int, int, int, str]:
+        dir_idx, path = item
+        is_last = 1 if path.stem.endswith("_last") else 0
         try:
-            return (priority.index(path.name), str(path))
+            prio_idx = priority.index(path.name)
         except ValueError:
-            return (len(priority), str(path))
+            prio_idx = len(priority)
+        return (dir_idx, is_last, prio_idx, str(path))
 
-    return sorted(found, key=_rank)
+    return [path for _, path in sorted(found, key=_rank)]
 
 
 def predict_tile(

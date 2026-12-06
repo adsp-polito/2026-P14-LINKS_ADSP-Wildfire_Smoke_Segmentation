@@ -52,26 +52,26 @@ THURSDAY_PILOT_SCENES: list[EUSceneSpec] = [
         notes="EMSR921 wildfire plume over northern Aragon (verified in CK2).",
     ),
     EUSceneSpec(
-        scene_id="emsr921_aragon_20260815",
-        title="Aragon / Zaragoza",
-        country="Spain",
+        scene_id="emsr830_vesuvius_italy_20250809",
+        title="Mount Vesuvius / Campania",
+        country="Italy",
         category="smoke",
-        source_tag="EMSR921",
-        dt_utc=datetime(2026, 8, 15, 12, 20, tzinfo=timezone.utc),
-        center_lon=-0.85,
-        center_lat=41.80,
-        notes="EMSR921 midday follow-up scan over Aragon.",
+        source_tag="EMSR830",
+        dt_utc=datetime(2025, 8, 9, 12, 0, tzinfo=timezone.utc),
+        center_lon=14.42,
+        center_lat=40.82,
+        notes="EMSR830 Southern Italy wildfire smoke plume over Vesuvius / Campania.",
     ),
     EUSceneSpec(
-        scene_id="aude_corbieres_20250805",
+        scene_id="aude_corbieres_20250806",
         title="Ribaute / Corbieres (Aude)",
         country="France",
         category="smoke",
         source_tag="EFFIS",
-        dt_utc=datetime(2025, 8, 5, 15, 30, tzinfo=timezone.utc),
+        dt_utc=datetime(2025, 8, 6, 12, 0, tzinfo=timezone.utc),
         center_lon=2.85,
         center_lat=43.06,
-        notes="Major ~17k ha Corbieres wildfire plume in southern France.",
+        notes="EFFIS Corbieres wildfire smoke plume in southern France (day-after midday pass).",
     ),
     EUSceneSpec(
         scene_id="emsr837_west_spain_20250815",
@@ -96,15 +96,15 @@ THURSDAY_PILOT_SCENES: list[EUSceneSpec] = [
         notes="EMSR833 western Greece coastal wildfire smoke.",
     ),
     EUSceneSpec(
-        scene_id="clouds_north_sea_20250815",
-        title="North Sea / English Channel Clouds",
-        country="UK/North Sea",
+        scene_id="clouds_france_autumn_20251025",
+        title="Northern France / Paris Basin Clouds",
+        country="France",
         category="cloudy_none",
         source_tag="CloudControl",
-        dt_utc=datetime(2025, 8, 15, 14, 30, tzinfo=timezone.utc),
-        center_lon=2.00,
-        center_lat=52.50,
-        notes="Dense marine/frontal cloud deck (reuses EMSR837 Full Disc download).",
+        dt_utc=datetime(2025, 10, 25, 11, 30, tzinfo=timezone.utc),
+        center_lon=1.80,
+        center_lat=48.50,
+        notes="Dense autumn frontal cloud deck over northern France (smoke-free control).",
     ),
     EUSceneSpec(
         scene_id="clouds_alps_po_20251115",
@@ -198,30 +198,36 @@ def fetch_and_cache_eu_scenes(
             scn = load_fci_scene(extract_dir, channels=req_channels)
 
             for scene in batch:
-                bands, coords, meta = load_and_crop_tile_256(
-                    scn,
-                    center_lon=scene.center_lon,
-                    center_lat=scene.center_lat,
-                    channels=req_channels,
-                    tile_size=tile_size,
-                    resolution_m=resolution_m,
-                )
-                meta.update(
-                    {
-                        "scene_id": scene.scene_id,
-                        "title": scene.title,
-                        "country": scene.country,
-                        "category": scene.category,
-                        "source_tag": scene.source_tag,
-                        "dt_utc": scene.dt_utc.isoformat(),
-                        "notes": scene.notes,
-                        "product_id": str(product),
-                    }
-                )
-                out_npz = cache_dir / f"{scene.scene_id}.npz"
-                save_tile_npz(out_npz, bands=bands, coords=coords, meta=meta)
-                cached_paths[scene.scene_id] = out_npz
-                print(f"  Cached {scene.scene_id} -> {out_npz.name}")
+                try:
+                    bands, coords, meta = load_and_crop_tile_256(
+                        scn,
+                        center_lon=scene.center_lon,
+                        center_lat=scene.center_lat,
+                        channels=req_channels,
+                        tile_size=tile_size,
+                        resolution_m=resolution_m,
+                    )
+                    meta.update(
+                        {
+                            "scene_id": scene.scene_id,
+                            "title": scene.title,
+                            "country": scene.country,
+                            "category": scene.category,
+                            "source_tag": scene.source_tag,
+                            "dt_utc": scene.dt_utc.isoformat(),
+                            "notes": scene.notes,
+                            "product_id": str(product),
+                        }
+                    )
+                    out_npz = cache_dir / f"{scene.scene_id}.npz"
+                    save_tile_npz(out_npz, bands=bands, coords=coords, meta=meta)
+                    cached_paths[scene.scene_id] = out_npz
+                    print(f"  Cached {scene.scene_id} -> {out_npz.name}")
+                except Exception as scene_exc:
+                    print(
+                        f"  [ERROR] Failed scene {scene.scene_id}: "
+                        f"{type(scene_exc).__name__}: {scene_exc}"
+                    )
         except Exception as exc:
             print(f"[ERROR] Failed {dt_utc:%Y-%m-%d %H:%M UTC}: {type(exc).__name__}: {exc}")
         finally:
