@@ -138,6 +138,9 @@ def load_smokeviz_checkpoint(
 def discover_checkpoints(search_dirs: list[Path]) -> list[Path]:
     """Scan directories for .pt/.pth checkpoints, prioritizing recommended density models."""
     priority = [
+        "multiclass_none10.pt",
+        "multiclass_none10_rot_photo.pt",
+        "multiclass_none5_photo.pt",
         "multiclass_dice_focal_best.pt",
         "multiclass_ce_dice_best.pt",
         "ordinal_dice_focal_best.pt",
@@ -163,12 +166,12 @@ def discover_checkpoints(search_dirs: list[Path]) -> list[Path]:
 
     def _rank(item: tuple[int, Path]) -> tuple[int, int, int, str]:
         dir_idx, path = item
-        is_last = 1 if path.stem.endswith("_last") else 0
+        is_aux = 1 if path.stem.endswith(("_last", "_bestiou")) else 0
         try:
             prio_idx = priority.index(path.name)
         except ValueError:
             prio_idx = len(priority)
-        return (dir_idx, is_last, prio_idx, str(path))
+        return (dir_idx, is_aux, prio_idx, str(path))
 
     return [path for _, path in sorted(found, key=_rank)]
 
