@@ -85,8 +85,8 @@ Based on our mentor's feedback for next Thursday's meeting, our immediate priori
 ### Track 3 — Amin: Compute Setup, Loss/Architecture Ablations & Multi-Seed
 
 #### Before Next Thursday (Mentor Call)
-- [ ] **Benchmark the mentor's 2 HF notebooks (`links-ads/smokeviz-sample`)** on **Lightning AI** vs. **Colab Pro + Drive cache** (I/O speed, time per epoch, and remaining free GPU hours/credits), share the fast setup script with the team, and report feedback to the mentor.
-- [ ] **Port the warm-up loss (`0.7·Dice + 0.3·Focal`) onto scaled SmokeViz** using Leo's shared lazy dataloader and `eval` module, testing whether it lifts `Heavy` and `Light` over `CE + Dice`, and share first deeper results for Thursday's call.
+- [x] **Benchmark the mentor's 2 HF notebooks (`links-ads/smokeviz-sample`)** on **Lightning AI** vs. **Colab Pro + Drive cache** (I/O speed, time per epoch, and remaining free GPU hours/credits), share the fast setup script with the team, and report feedback to the mentor.
+- [x] **Port the warm-up loss (`0.7·Dice + 0.3·Focal`) onto scaled SmokeViz** using Leo's shared lazy dataloader and `eval` module, testing whether it lifts `Heavy` and `Light` over `CE + Dice`, and share first deeper results for Thursday's call.
 
 #### After Thursday → Checkpoint #3
 - [ ] **Architecture comparison on scaled SmokeViz (30 GB + 35 GB test):** compare **`U-Net + ResNet34`** vs. **`SegFormer` (`MiT-B0` / `MiT-B2`)** (and optionally **`EfficientNet + DeepLabV3+ / PSPNet`** for a direct benchmark against the SmokeViz paper) on the exact same dataloader and `eval`.
@@ -122,4 +122,9 @@ Log every significant run here so results remain comparable across branches and 
 | Run ID | Owner / Branch | Dataset | Arch + Formulation | Loss | Seeds | IoU ≥ Light | IoU ≥ Med | IoU Heavy | Macro-F1 | Light F1 | Cloud FPR | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `ck2-mc-baseline` | Leo (`main`) | Zenodo + S3 2022 (`1000/201/187`) | `U-Net + ResNet34` (Multiclass) | Class-weighted `CE + Dice` | `42` | `0.612` | `0.375` | `0.128` | *TBD* | *TBD* | `0.22%` *(37 None tiles)* | CK2 baseline reference |
+| `hf-bin-dicefocal` | Amin (`amin/smokeviz-hf-baseline`) | `smokeviz-sample` (`11,000/2,200/15,809`, no `None`) | `U-Net + ResNet34` (Binary) | `0.7·Dice + 0.3·Focal` | `42` | `0.552` | `–` | `–` | `–` *(bin F1 `0.711`)* | `–` | *N/A (0 None tiles)* | T4 GPU (~218s/ep), best ep 3 (val IoU `0.591`); folder IoU L/M/H: `0.361 / 0.603 / 0.756` |
+| `hf-mc-cedice` | Amin (`amin/smokeviz-hf-baseline`) | `smokeviz-sample` + Zenodo `None` (`11,415/2,277/15,897`) | `U-Net + ResNet34` (Multiclass) | Class-weighted `0.5·CE + 0.5·Dice` | `42` | `0.543` | `0.427` | `0.287` | `0.540` | `0.452` | `4.91% px` *(`12.50%` tiles >1%, 88 None)* | L4 GPU (~58s/ep), best ep 11; scaled baseline (`Heavy` `0.128 → 0.287`) |
+| `hf-mc-dicefocal` | Amin (`amin/smokeviz-hf-baseline`) | `smokeviz-sample` + Zenodo `None` (`11,415/2,277/15,897`) | `U-Net + ResNet34` (Multiclass) | Class-weighted `0.7·Dice + 0.3·SoftmaxFocal` | `42` | **`0.552`** | **`0.430`** | **`0.332`** | **`0.569`** | **`0.488`** | `7.26% px` *(`22.73%` tiles >1%; val `3.57%`)* | L4 GPU (~58s/ep), best ep 15; **`+4.5` pts Heavy IoU, `+3.6` pts Light F1, `+2.9` pts Macro-F1 vs CE+Dice** |
+| `hf-ord-bcedice` | Amin (`amin/smokeviz-hf-baseline`) | `smokeviz-sample` + Zenodo `None` (`11,415/2,277/15,897`) | `U-Net + ResNet34` (Ordinal) | `0.5·BCE(1,2,3) + 0.5·Dice` | `42` | `0.524` | `0.422` | `0.285` | `0.524` | `0.449` | `7.47% px` *(`23.86%` tiles >1%, 88 None)* | L4 GPU (~56s/ep), best ep 6; scaled ordinal baseline |
+| `hf-ord-dicefocal` | Amin (`amin/smokeviz-hf-baseline`) | `smokeviz-sample` + Zenodo `None` (`11,415/2,277/15,897`) | `U-Net + ResNet34` (Ordinal) | `0.7·Dice + 0.3·SigmoidFocal(1,2,3)` | `42` | `0.535` | **`0.431`** | `0.325` | `0.552` | `0.452` | `5.83% px` *(`18.18%` tiles >1%; val `2.31%`)* | L4 GPU (~57s/ep), best ep 14; **`+4.1` pts Heavy IoU & `-1.6` pts lower Cloud FPR vs BCE+Dice** |
 | | | | | | | | | | | | | |
