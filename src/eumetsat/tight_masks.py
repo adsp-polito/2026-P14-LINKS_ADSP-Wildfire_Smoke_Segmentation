@@ -356,9 +356,16 @@ def build_sam_prompts_from_tile(
             py, px = np.unravel_index(int(score_dn.argmax()), (h, w))
             _add_pos(py, px, min_dist=6.0)
 
-        dist_in = ndimage.distance_transform_edt(comp)
-        py, px = np.unravel_index(int(dist_in.argmax()), (h, w))
-        _add_pos(py, px, min_dist=6.0)
+        if not comp.all():
+            dist_in = ndimage.distance_transform_edt(comp)
+            py, px = np.unravel_index(int(dist_in.argmax()), (h, w))
+            _add_pos(py, px, min_dist=6.0)
+        else:
+            # For full-tile smoke masks (e.g. Ourense), pick the deepest pixel inside the dense/high-conf core.
+            core_seed = (p_dense >= 0.35) if (p_dense >= 0.35).any() else (p_smoke >= float(np.percentile(p_smoke, 75)))
+            dist_in = ndimage.distance_transform_edt(core_seed)
+            py, px = np.unravel_index(int(dist_in.argmax()), (h, w))
+            _add_pos(py, px, min_dist=6.0)
 
         # Negative points: most confident background pixels in a ring 3..14 px outside the component
         dil_out = ndimage.binary_dilation(comp, iterations=14)
@@ -377,6 +384,22 @@ def build_sam_prompts_from_tile(
                 nx, ny = int(rx[idx]), int(ry[idx])
                 if all((nx - ox) ** 2 + (ny - oy) ** 2 >= 8 ** 2 for ox, oy in neg_pts):
                     neg_pts.append([nx, ny])
+        else:
+            # Fallback for full-tile smoke predictions (e.g. Ourense 100%):
+            # sample negative prompts from the lowest-confidence outer smoke pixels.
+            low_thr = float(np.percentile(p_smoke, 10))
+            low_pool = (p_dense < 0.25) & (p_smoke <= low_thr)
+            if not low_pool.any():
+                low_pool = p_smoke <= low_thr
+            ry, rx = np.nonzero(low_pool)
+            if len(ry) > 0:
+                order = np.argsort(p_smoke[ry, rx])
+                for idx in order:
+                    if len(neg_pts) >= n_neg:
+                        break
+                    nx, ny = int(rx[idx]), int(ry[idx])
+                    if all((nx - ox) ** 2 + (ny - oy) ** 2 >= 12 ** 2 for ox, oy in neg_pts):
+                        neg_pts.append([nx, ny])
 
         core_mask = comp & (p_smoke >= 0.65)
         if not core_mask.any():
@@ -434,6 +457,8 @@ def refine_with_sam_batch(
 
     with torch.no_grad():
         for i in range(n):
+            if n > 40 and (i + 1) % 40 == 0:
+                print(f"  SAM progress: {i + 1}/{n} tiles...")
             prompts = build_sam_prompts_from_tile(
                 probs[i], base[i], min_comp_area=min_comp_area, box_pad=box_pad
             )
