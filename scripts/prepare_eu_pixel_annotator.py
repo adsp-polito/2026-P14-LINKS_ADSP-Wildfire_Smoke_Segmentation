@@ -33,7 +33,7 @@ EU_CACHE_DIR = DATA_DIR / "mtg_eu_tiles_mentor_rgb"
 HF_CACHE_DIR = DATA_DIR / "mtg_val_hf"
 ANNOT_CACHE_DIR = DATA_DIR / "annotator_cache"
 ITEMS_DIR = ANNOT_CACHE_DIR / "items"
-LABELS_DIR = DATA_DIR / "mtg_pixel_labels"
+LABELS_DIR = REPO_ROOT / "splits" / "mtg_pixel_labels"
 
 HF_BASE_URL = "https://huggingface.co/datasets/links-ads/mtg-smoke-plume/resolve/main"
 

@@ -1,5 +1,5 @@
 id,source,group,title,status,n_polygons,smoke_px,smoke_pct,note,updated_at
-emsr830_vesuvius_italy_20250809,eu_scene,EMSR830,Mount Vesuvius / Campania (Italy),annotated,1,2209,3.37,,2026-12-27T11:19:15+00:00
+emsr830_vesuvius_italy_20250809,eu_scene,EMSR830,Mount Vesuvius / Campania (Italy),annotated,1,2457,3.75,,2026-12-27T14:43:23+00:00
 emsr921_aragon_20260811,eu_scene,EMSR921,Aragon / Jaca-Riglos (Spain),annotated,1,981,1.50,,2026-12-27T11:19:23+00:00
 emsr833_patras_greece_20250812,eu_scene,EMSR833,Achaia / Patras (Greece),annotated,5,3971,6.06,,2026-12-27T11:20:30+00:00
 aude_corbieres_20250806,eu_scene,EFFIS,Ribaute / Corbieres (Aude) (France),unsure,0,0,0.00,"mostly cloud-covered, faint smoke veil SE over sea",2026-12-27T11:23:22+00:00

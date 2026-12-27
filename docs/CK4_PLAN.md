@@ -99,7 +99,7 @@ Tasks:
    - probability thresholds / CRF-style smoothing on the light class.
 3. **MTG-test gatekeeper**: prepares the final evaluation script and runs it **once** on the integrated model.
 
-Deliverable: `data/mtg_pixel_labels/` (masks + README on how they were drawn), `notebooks/mtg_eu/tight_masks_*.ipynb`, `docs/CK4_tightmasks_results.md`.
+Deliverable: `splits/mtg_pixel_labels/` (masks + README on how they were drawn), `notebooks/mtg_eu/mtg_tight_masks_eval.ipynb`, `docs/CK4_tightmasks_results.md`.
 
 ### 4.4 Summary
 
