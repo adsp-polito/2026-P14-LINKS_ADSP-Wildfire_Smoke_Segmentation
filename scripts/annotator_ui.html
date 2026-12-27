@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>EU Smoke Pixel Annotator (256×256)</title>
+  <style>
+    :root {
+      --bg: #0e1117;
+      --panel: #161b24;
+      --border: #2a3242;
+      --text: #e6ecf5;
+      --muted: #93a1b8;
+      --accent: #f59e0b;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --danger: #ef4444;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title-group { display: flex; align-items: center; gap: 14px; }
+    h1 { font-size: 16px; margin: 0; font-weight: 600; color: var(--accent); }
+    .progress-pill {
+      background: #1f2937;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-eu { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.4); }
+    .badge-val { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    .badge-annotated { background: rgba(34,197,94,0.18); color: #86efac; }
+    .badge-unsure { background: rgba(234,179,8,0.2); color: #fde047; }
+    .badge-no_smoke { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+    .badge-pending { background: rgba(148,163,184,0.12); color: var(--muted); }
+
+    .nav-controls { display: flex; align-items: center; gap: 8px; }
+    select, input[type="text"], button {
+      background: #1e2532;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    select { max-width: 340px; }
+    button { cursor: pointer; font-weight: 500; transition: background 0.12s, border-color 0.12s; }
+    button:hover { background: #273041; border-color: #3f4b63; }
+    button.primary { background: var(--accent); color: #111827; border-color: var(--accent); font-weight: 600; }
+    button.primary:hover { background: #fbbf24; }
+    button.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    button.danger { border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+    button.status-btn.selected-annotated { background: rgba(34,197,94,0.22); border-color: var(--ok); color: #86efac; }
+    button.status-btn.selected-no_smoke { background: rgba(148,163,184,0.28); border-color: #94a3b8; color: #f1f5f9; }
+    button.status-btn.selected-unsure { background: rgba(234,179,8,0.24); border-color: var(--warn); color: #fde047; }
+
+    .toolbar {
+      background: #121720;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .tool-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tool-group label { color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    input[type="range"] { width: 90px; accent-color: var(--accent); }
+
+    main {
+      flex: 1;
+      padding: 14px 18px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .item-meta {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .item-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .coord-readout { font-family: monospace; color: var(--muted); font-size: 12px; }
+
+    .canvases-row {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .canvas-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .canvas-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      gap: 8px;
+    }
+    .canvas-header strong { color: var(--text); }
+    .viewport {
+      width: 512px;
+      height: 512px;
+      overflow: auto;
+      border: 1px solid #000;
+      background: #000;
+      position: relative;
+    }
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      cursor: crosshair;
+    }
+
+    .bottom-bar {
+      width: 100%;
+      max-width: 1120px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .note-input { flex: 1; min-width: 220px; }
+    .shortcuts {
+      width: 100%;
+      max-width: 1120px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding-bottom: 6px;
+    }
+    kbd {
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--text);
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1f2937;
+      border: 1px solid var(--ok);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    .toast.err { border-color: var(--danger); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>EU Smoke Pixel Annotator</h1>
+      <span id="progressPill" class="progress-pill">0 / 0 done</span>
+      <span style="font-size:12px;color:var(--muted);">Evaluation only · 100% Zero-Shot</span>
+    </div>
+    <div class="nav-controls">
+      <button id="prevBtn" title="Previous tile (Left arrow)">← Prev</button>
+      <select id="tileSelect"></select>
+      <button id="nextBtn" title="Next tile (Right arrow)">Next →</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="tool-group">
+      <label>Zoom
+        <select id="zoomSelect">
+          <option value="2">1× (512px)</option>
+          <option value="4">2× (1024px)</option>
+          <option value="6">3× (1536px)</option>
+        </select>
+      </label>
+      <label>Mask opacity
+        <input id="opacitySlider" type="range" min="0" max="1" step="0.05" value="0.4" />
+        <span id="opacityVal">40%</span>
+      </label>
+      <button id="toggleMaskBtn" title="Blink mask (H)">Mask: ON (H)</button>
+      <label>Brightness
+        <input id="brightSlider" type="range" min="0.5" max="2.0" step="0.05" value="1.0" />
+      </label>
+      <label>Contrast
+        <input id="contrastSlider" type="range" min="0.5" max="2.5" step="0.05" value="1.0" />
+      </label>
+      <button id="resetViewBtn">Reset view</button>
+    </div>
+    <div class="tool-group">
+      <button id="undoBtn" title="Undo vertex / last polygon (Z / right-click)">Undo (Z)</button>
+      <button id="closePolyBtn" title="Close polygon (Enter / Space / double-click)">Close poly (Enter)</button>
+      <button id="clearBtn" class="danger" title="Clear all polygons (C)">Clear (C)</button>
+    </div>
+  </div>
+
+  <main>
+    <div class="item-meta">
+      <div class="item-title">
+        <span id="sourceBadge" class="badge badge-eu">EU</span>
+        <span id="tileTitle">Loading...</span>
+        <span id="statusBadge" class="badge badge-pending">pending</span>
+      </div>
+      <div id="coordReadout" class="coord-readout">x=—, y=— | polys: 0 | open verts: 0</div>
+    </div>
+
+    <div class="canvases-row">
+      <div class="canvas-card">
+        <div class="canvas-header">
+          <strong>RGB (click to draw smoke polygons)</strong>
+          <span id="smokeStats">0 px (0.00%)</span>
+        </div>
+        <div class="viewport" id="rgbViewport">
+          <canvas id="rgbCanvas" width="512" height="512"></canvas>
+        </div>
+      </div>
+
+      <div class="canvas-card">
+        <div class="canvas-header">
+          <strong id="refLabel">Reference</strong>
+          <div style="display:flex;gap:6px;">
+            <button id="refPrimaryBtn" class="active" style="padding:3px 8px;font-size:11px;">SWIR-NIR / Hotspot</button>
+            <button id="refSecondaryBtn" style="padding:3px 8px;font-size:11px;">IR / Enhanced</button>
+          </div>
+        </div>
+        <div class="viewport" id="refViewport">
+          <canvas id="refCanvas" width="512" height="512"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:12px;color:var(--muted);">Status:</span>
+        <button id="stAnnotated" class="status-btn" data-status="annotated">Smoke</button>
+        <button id="stNoSmoke" class="status-btn" data-status="no_smoke">No Smoke</button>
+        <button id="stUnsure" class="status-btn" data-status="unsure">Unsure / Skip</button>
+      </div>
+      <input id="noteInput" class="note-input" type="text" placeholder="Optional note (e.g. thin plume over sea, mixed clouds)..." />
+      <div style="display:flex;gap:8px;">
+        <button id="saveOnlyBtn">Save</button>
+        <button id="saveNextBtn" class="primary">Save &amp; Next (S)</button>
+      </div>
+    </div>
+
+    <div class="shortcuts">
+      <span><kbd>Left-click</kbd> add vertex</span>
+      <span><kbd>Dbl-click</kbd>/<kbd>Enter</kbd>/<kbd>Space</kbd>/click 1st pt = close polygon</span>
+      <span><kbd>Right-click</kbd>/<kbd>Z</kbd> undo</span>
+      <span><kbd>H</kbd> hide/show mask</span>
+      <span><kbd>C</kbd> clear</span>
+      <span><kbd>S</kbd> save &amp; next</span>
+      <span><kbd>←</kbd>/<kbd>→</kbd> prev/next tile</span>
+    </div>
+  </main>
+
+  <div id="toast" class="toast">Saved</div>
+
+  <script>
+    const TILE_SIZE = 256;
+    let items = [];
+    let currentIdx = 0;
+    let polygons = [];      // closed polygons: Array<Array<[x, y]>>
+    let currentPoly = [];   // open polygon vertices in 256x256 coords
+    let status = "annotated";
+    let maskVisible = true;
+    let maskOpacity = 0.4;
+    let zoomScale = 2;      // 2 -> 512px display, 4 -> 1024px, 6 -> 1536px
+    let refMode = "primary";
+    let cursor = null;      // {x, y} in 256x256 coords
+    let dirty = false;
+
+    const rgbImg = new Image();
+    const refPrimaryImg = new Image();
+    const refSecondaryImg = new Image();
+    let rgbLoaded = false, ref1Loaded = false, ref2Loaded = false;
+
+    const rgbCanvas = document.getElementById("rgbCanvas");
+    const refCanvas = document.getElementById("refCanvas");
+    const rgbCtx = rgbCanvas.getContext("2d");
+    const refCtx = refCanvas.getContext("2d");
+    const rgbViewport = document.getElementById("rgbViewport");
+    const refViewport = document.getElementById("refViewport");
+
+    const offMask = document.createElement("canvas");
+    offMask.width = TILE_SIZE;
+    offMask.height = TILE_SIZE;
+    const offMaskCtx = offMask.getContext("2d", { willReadFrequently: true });
+
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg, isErr = false) {
+      toastEl.textContent = msg;
+      toastEl.className = "toast show" + (isErr ? " err" : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.className = "toast"; }, 1800);
+    }
+
+    function applyFilters() {
+      const b = document.getElementById("brightSlider").value;
+      const c = document.getElementById("contrastSlider").value;
+      const f = `brightness(${b}) contrast(${c})`;
+      rgbCanvas.style.filter = f;
+      refCanvas.style.filter = f;
+    }
+
+    function setZoom(z) {
+      zoomScale = z;
+      const px = TILE_SIZE * zoomScale;
+      rgbCanvas.width = px; rgbCanvas.height = px;
+      refCanvas.width = px; refCanvas.height = px;
+      renderAll();
+    }
+
+    // Sync scrollbars between RGB and Reference viewports when zoomed in
+    let syncingScroll = false;
+    function syncScroll(src, dst) {
+      if (syncingScroll) return;
+      syncingScroll = true;
+      dst.scrollLeft = src.scrollLeft;
+      dst.scrollTop = src.scrollTop;
+      syncingScroll = false;
+    }
+    rgbViewport.addEventListener("scroll", () => syncScroll(rgbViewport, refViewport));
+    refViewport.addEventListener("scroll", () => syncScroll(refViewport, rgbViewport));
+
+    function updateStatusButtons() {
+      for (const btn of document.querySelectorAll(".status-btn")) {
+        const s = btn.dataset.status;
+        btn.className = "status-btn" + (s === status ? ` selected-${s}` : "");
+      }
+    }
+
+    function updateProgressAndDropdown() {
+      const done = items.filter(it => it.annotation && it.annotation.status !== "pending").length;
+      document.getElementById("progressPill").textContent = `${done} / ${items.length} done`;
+      const sel = document.getElementById("tileSelect");
+      const prev = sel.value;
+      sel.innerHTML = "";
+      items.forEach((it, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        const st = it.annotation ? it.annotation.status : "pending";
+        const mark = st === "annotated" ? "✓" : st === "no_smoke" ? "○" : st === "unsure" ? "?" : "·";
+        const tag = it.source === "eu_scene" ? "[EU]" : it.source === "eu_scene_ext" ? "[EU-EXT]" : "[VAL]";
+        opt.textContent = `${mark} ${idx + 1}. ${tag} ${it.title}`;
+        sel.appendChild(opt);
+      });
+      sel.value = String(currentIdx);
+    }
+
+    function rasterizePolygons() {
+      offMaskCtx.imageSmoothingEnabled = false;
+      offMaskCtx.clearRect(0, 0, TILE_SIZE, TILE_SIZE);
+      if (polygons.length === 0) return { smokePx: 0, dataUrl: offMask.toDataURL("image/png") };
+
+      // Fill white on black background, then hard-threshold > 127 to get crisp binary mask
+      offMaskCtx.fillStyle = "#000000";
+      offMaskCtx.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
+      offMaskCtx.fillStyle = "#ffffff";
+      for (const poly of polygons) {
+        if (poly.length < 3) continue;
+        offMaskCtx.beginPath();
+        offMaskCtx.moveTo(poly[0][0], poly[0][1]);
+        for (let i = 1; i < poly.length; i++) offMaskCtx.lineTo(poly[i][0], poly[i][1]);
+        offMaskCtx.closePath();
+        offMaskCtx.fill();
+      }
+      const imgData = offMaskCtx.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
+      const d = imgData.data;
+      let smokePx = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const on = d[i] > 127 ? 255 : 0;
+        if (on) smokePx++;
+        d[i] = on; d[i + 1] = on; d[i + 2] = on; d[i + 3] = 255;
+      }
+      offMaskCtx.putImageData(imgData, 0, 0);
+      return { smokePx, dataUrl: offMask.toDataURL("image/png") };
+    }
+
+    function updateReadout() {
+      const { smokePx } = rasterizePolygons();
+      const pct = ((smokePx / (TILE_SIZE * TILE_SIZE)) * 100).toFixed(2);
+      document.getElementById("smokeStats").textContent = `${smokePx.toLocaleString()} px (${pct}%)`;
+      const cx = cursor ? cursor.x.toFixed(1) : "—";
+      const cy = cursor ? cursor.y.toFixed(1) : "—";
+      document.getElementById("coordReadout").textContent =
+        `x=${cx}, y=${cy} | polys: ${polygons.length} | open verts: ${currentPoly.length}${dirty ? " | unsaved" : ""}`;
+    }
+
+    function drawCrosshair(ctx, w, h) {
+      if (!cursor) return;
+      const sx = cursor.x * zoomScale;
+      const sy = cursor.y * zoomScale;
+      ctx.save();
+      ctx.strokeStyle = "rgba(0, 245, 255, 0.75)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sx, 0); ctx.lineTo(sx, h);
+      ctx.moveTo(0, sy); ctx.lineTo(w, sy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderAll() {
+      const w = rgbCanvas.width, h = rgbCanvas.height;
+      rgbCtx.imageSmoothingEnabled = false;
+      rgbCtx.clearRect(0, 0, w, h);
+      if (rgbLoaded) rgbCtx.drawImage(rgbImg, 0, 0, w, h);
+
+      // Draw closed polygons
+      if (maskVisible) {
+        for (const poly of polygons) {
+          if (poly.length < 3) continue;
+          rgbCtx.save();
+          rgbCtx.beginPath();
+          rgbCtx.moveTo(poly[0][0] * zoomScale, poly[0][1] * zoomScale);
+          for (let i = 1; i < poly.length; i++) {
+            rgbCtx.lineTo(poly[i][0] * zoomScale, poly[i][1] * zoomScale);
+          }
+          rgbCtx.closePath();
+          rgbCtx.fillStyle = `rgba(245, 158, 11, ${maskOpacity})`;
+          rgbCtx.fill();
+          rgbCtx.strokeStyle = "rgba(255, 230, 100, 0.95)";
+          rgbCtx.lineWidth = 1.6;
+          rgbCtx.stroke();
+          rgbCtx.restore();
+        }
+      }
+
+      // Draw open polygon
+      if (currentPoly.length > 0) {
+        rgbCtx.save();
+        rgbCtx.beginPath();
+        rgbCtx.moveTo(currentPoly[0][0] * zoomScale, currentPoly[0][1] * zoomScale);
+        for (let i = 1; i < currentPoly.length; i++) {
+          rgbCtx.lineTo(currentPoly[i][0] * zoomScale, currentPoly[i][1] * zoomScale);
+        }
+        if (cursor) {
+          rgbCtx.lineTo(cursor.x * zoomScale, cursor.y * zoomScale);
+        }
+        rgbCtx.strokeStyle = "#38bdf8";
+        rgbCtx.lineWidth = 1.8;
+        rgbCtx.stroke();
+
+        // Highlight vertices and snap target on first vertex
+        for (let i = 0; i < currentPoly.length; i++) {
+          const px = currentPoly[i][0] * zoomScale;
+          const py = currentPoly[i][1] * zoomScale;
+          const isFirst = i === 0;
+          const nearFirst = isFirst && currentPoly.length >= 3 && cursor &&
+            Math.hypot(cursor.x - currentPoly[0][0], cursor.y - currentPoly[0][1]) <= (10 / zoomScale);
+          rgbCtx.beginPath();
+          rgbCtx.arc(px, py, nearFirst ? 7 : (isFirst ? 5 : 3), 0, Math.PI * 2);
+          rgbCtx.fillStyle = nearFirst ? "#22c55e" : (isFirst ? "#fbbf24" : "#38bdf8");
+          rgbCtx.fill();
+        }
+        rgbCtx.restore();
+      }
+      drawCrosshair(rgbCtx, w, h);
+
+      // Reference canvas
+      refCtx.imageSmoothingEnabled = false;
+      refCtx.clearRect(0, 0, w, h);
+      const refImg = refMode === "primary" ? refPrimaryImg : refSecondaryImg;
+      const refOk = refMode === "primary" ? ref1Loaded : ref2Loaded;
+      if (refOk) refCtx.drawImage(refImg, 0, 0, w, h);
+      // Optional faint outline of closed polygons on ref panel to check alignment with SWIR-NIR / hotspots
+      if (maskVisible && polygons.length > 0) {
+        refCtx.save();
+        refCtx.strokeStyle = "rgba(255, 230, 100, 0.85)";
+        refCtx.lineWidth = 1.4;
+        for (const poly of polygons) {
+          if (poly.length < 3) continue;
+          refCtx.beginPath();
+          refCtx.moveTo(poly[0][0] * zoomScale, poly[0][1] * zoomScale);
+          for (let i = 1; i < poly.length; i++) refCtx.lineTo(poly[i][0] * zoomScale, poly[i][1] * zoomScale);
+          refCtx.closePath();
+          refCtx.stroke();
+        }
+        refCtx.restore();
+      }
+      drawCrosshair(refCtx, w, h);
+      updateReadout();
+    }
+
+    function updateRefButtons() {
+      const it = items[currentIdx];
+      document.getElementById("refPrimaryBtn").classList.toggle("active", refMode === "primary");
+      document.getElementById("refSecondaryBtn").classList.toggle("active", refMode === "secondary");
+      if (it) {
+        document.getElementById("refLabel").textContent =
+          refMode === "primary" ? it.ref_primary_label : it.ref_secondary_label;
+      }
+    }
+
+    function loadTile(idx) {
+      if (idx < 0 || idx >= items.length) return;
+      currentIdx = idx;
+      const it = items[idx];
+      currentPoly = [];
+      dirty = false;
+
+      if (it.annotation) {
+        polygons = JSON.parse(JSON.stringify(it.annotation.polygons || []));
+        status = it.annotation.status || "annotated";
+        document.getElementById("noteInput").value = it.annotation.note || "";
+      } else {
+        polygons = [];
+        status = "annotated";
+        document.getElementById("noteInput").value = "";
+      }
+
+      const srcBadge = document.getElementById("sourceBadge");
+      srcBadge.textContent = it.source === "eu_scene" ? "EU SCENE" : it.source === "eu_scene_ext" ? "EU EXT" : "MTG-VAL";
+      srcBadge.className = "badge " + (it.source.startsWith("eu_scene") ? "badge-eu" : "badge-val");
+      document.getElementById("tileTitle").textContent = `${idx + 1}/${items.length} · ${it.title}`;
+
+      const stBadge = document.getElementById("statusBadge");
+      const st = it.annotation ? it.annotation.status : "pending";
+      stBadge.textContent = st;
+      stBadge.className = `badge badge-${st}`;
+
+      updateStatusButtons();
+      updateRefButtons();
+      updateProgressAndDropdown();
+
+      rgbLoaded = ref1Loaded = ref2Loaded = false;
+      rgbImg.onload = () => { rgbLoaded = true; renderAll(); };
+      refPrimaryImg.onload = () => { ref1Loaded = true; renderAll(); };
+      refSecondaryImg.onload = () => { ref2Loaded = true; renderAll(); };
+      rgbImg.src = `/img/${encodeURIComponent(it.id)}/rgb.png`;
+      refPrimaryImg.src = `/img/${encodeURIComponent(it.id)}/ref_primary.png`;
+      refSecondaryImg.src = `/img/${encodeURIComponent(it.id)}/ref_secondary.png`;
+      renderAll();
+    }
+
+    function closeCurrentPoly() {
+      if (currentPoly.length >= 3) {
+        polygons.push(currentPoly.slice());
+        currentPoly = [];
+        dirty = true;
+        if (status === "no_smoke") { status = "annotated"; updateStatusButtons(); }
+        renderAll();
+      } else if (currentPoly.length > 0) {
+        showToast("Need at least 3 vertices to close polygon", true);
+      }
+    }
+
+    function undoAction() {
+      if (currentPoly.length > 0) {
+        currentPoly.pop();
+        renderAll();
+      } else if (polygons.length > 0) {
+        polygons.pop();
+        dirty = true;
+        renderAll();
+      }
+    }
+
+    async function saveCurrent(advance = false) {
+      if (currentPoly.length >= 3) {
+        polygons.push(currentPoly.slice());
+        currentPoly = [];
+      }
+      const it = items[currentIdx];
+      const { smokePx, dataUrl } = rasterizePolygons();
+      if (status === "annotated" && polygons.length === 0) {
+        showToast("Draw a polygon or pick No Smoke / Unsure", true);
+        return;
+      }
+      const payload = {
+        id: it.id,
+        status,
+        polygons,
+        note: document.getElementById("noteInput").value.trim(),
+        mask_png_b64: status === "no_smoke" && polygons.length === 0 ? "" : dataUrl,
+      };
+      try {
+        const res = await fetch("/api/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || "Save failed", true);
+          return;
+        }
+        items[currentIdx].annotation = data.annotation;
+        dirty = false;
+        const stBadge = document.getElementById("statusBadge");
+        stBadge.textContent = data.annotation.status;
+        stBadge.className = `badge badge-${data.annotation.status}`;
+        updateProgressAndDropdown();
+        renderAll();
+        showToast(`Saved ${it.id} (${data.annotation.smoke_pct}% smoke)`);
+        if (advance && currentIdx < items.length - 1) {
+          loadTile(currentIdx + 1);
+        } else if (advance && currentIdx === items.length - 1) {
+          showToast("Last tile saved! All done?");
+        }
+      } catch (err) {
+        showToast("Save error: " + err.message, true);
+      }
+    }
+
+    function eventToTileCoord(evt, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.max(0, Math.min(TILE_SIZE, (evt.clientX - rect.left) / zoomScale));
+      const y = Math.max(0, Math.min(TILE_SIZE, (evt.clientY - rect.top) / zoomScale));
+      return { x, y };
+    }
+
+    rgbCanvas.addEventListener("mousemove", (evt) => {
+      cursor = eventToTileCoord(evt, rgbCanvas);
+      renderAll();
+    });
+    refCanvas.addEventListener("mousemove", (evt) => {
+      cursor = eventToTileCoord(evt, refCanvas);
+      renderAll();
+    });
+    rgbCanvas.addEventListener("mouseleave", () => { cursor = null; renderAll(); });
+    refCanvas.addEventListener("mouseleave", () => { cursor = null; renderAll(); });
+
+    rgbCanvas.addEventListener("click", (evt) => {
+      const pt = eventToTileCoord(evt, rgbCanvas);
+      if (currentPoly.length >= 3) {
+        const dist = Math.hypot(pt.x - currentPoly[0][0], pt.y - currentPoly[0][1]);
+        if (dist <= (10 / zoomScale)) {
+          closeCurrentPoly();
+          return;
+        }
+      }
+      currentPoly.push([Number(pt.x.toFixed(2)), Number(pt.y.toFixed(2))]);
+      dirty = true;
+      renderAll();
+    });
+
+    rgbCanvas.addEventListener("dblclick", (evt) => {
+      evt.preventDefault();
+      // Remove duplicate vertex added by second click of double-click if very close
+      if (currentPoly.length >= 2) {
+        const a = currentPoly[currentPoly.length - 1];
+        const b = currentPoly[currentPoly.length - 2];
+        if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1.5) currentPoly.pop();
+      }
+      closeCurrentPoly();
+    });
+
+    rgbCanvas.addEventListener("contextmenu", (evt) => {
+      evt.preventDefault();
+      undoAction();
+    });
+
+    // Controls
+    document.getElementById("prevBtn").onclick = () => loadTile(currentIdx - 1);
+    document.getElementById("nextBtn").onclick = () => loadTile(currentIdx + 1);
+    document.getElementById("tileSelect").onchange = (e) => loadTile(Number(e.target.value));
+    document.getElementById("zoomSelect").onchange = (e) => setZoom(Number(e.target.value));
+    document.getElementById("opacitySlider").oninput = (e) => {
+      maskOpacity = Number(e.target.value);
+      document.getElementById("opacityVal").textContent = `${Math.round(maskOpacity * 100)}%`;
+      renderAll();
+    };
+    document.getElementById("toggleMaskBtn").onclick = () => {
+      maskVisible = !maskVisible;
+      document.getElementById("toggleMaskBtn").textContent = `Mask: ${maskVisible ? "ON" : "OFF"} (H)`;
+      renderAll();
+    };
+    document.getElementById("brightSlider").oninput = applyFilters;
+    document.getElementById("contrastSlider").oninput = applyFilters;
+    document.getElementById("resetViewBtn").onclick = () => {
+      document.getElementById("brightSlider").value = "1.0";
+      document.getElementById("contrastSlider").value = "1.0";
+      document.getElementById("zoomSelect").value = "2";
+      applyFilters();
+      setZoom(2);
+    };
+    document.getElementById("undoBtn").onclick = undoAction;
+    document.getElementById("closePolyBtn").onclick = closeCurrentPoly;
+    document.getElementById("clearBtn").onclick = () => {
+      currentPoly = [];
+      polygons = [];
+      dirty = true;
+      renderAll();
+    };
+    document.getElementById("refPrimaryBtn").onclick = () => { refMode = "primary"; updateRefButtons(); renderAll(); };
+    document.getElementById("refSecondaryBtn").onclick = () => { refMode = "secondary"; updateRefButtons(); renderAll(); };
+    for (const btn of document.querySelectorAll(".status-btn")) {
+      btn.onclick = () => {
+        status = btn.dataset.status;
+        dirty = true;
+        updateStatusButtons();
+        updateReadout();
+      };
+    }
+    document.getElementById("saveOnlyBtn").onclick = () => saveCurrent(false);
+    document.getElementById("saveNextBtn").onclick = () => saveCurrent(true);
+    document.getElementById("noteInput").oninput = () => { dirty = true; updateReadout(); };
+
+    window.addEventListener("keydown", (evt) => {
+      if (evt.target.tagName === "INPUT" || evt.target.tagName === "TEXTAREA" || evt.target.tagName === "SELECT") {
+        return;
+      }
+      if (evt.key === "Enter" || evt.key === " ") {
+        evt.preventDefault();
+        closeCurrentPoly();
+      } else if (evt.key === "z" || evt.key === "Z") {
+        undoAction();
+      } else if (evt.key === "c" || evt.key === "C") {
+        currentPoly = []; polygons = []; dirty = true; renderAll();
+      } else if (evt.key === "h" || evt.key === "H") {
+        maskVisible = !maskVisible;
+        document.getElementById("toggleMaskBtn").textContent = `Mask: ${maskVisible ? "ON" : "OFF"} (H)`;
+        renderAll();
+      } else if (evt.key === "s" || evt.key === "S") {
+        evt.preventDefault();
+        saveCurrent(true);
+      } else if (evt.key === "ArrowLeft") {
+        loadTile(currentIdx - 1);
+      } else if (evt.key === "ArrowRight") {
+        loadTile(currentIdx + 1);
+      }
+    });
+
+    async function init() {
+      const res = await fetch("/api/items");
+      const data = await res.json();
+      items = data.items || [];
+      if (items.length === 0) {
+        document.getElementById("tileTitle").textContent = "No items found.";
+        return;
+      }
+      // Jump to first pending item if resuming
+      const firstPending = items.findIndex(it => !it.annotation);
+      loadTile(firstPending >= 0 ? firstPending : 0);
+    }
+    init();
+  </script>
+</body>
+</html>
