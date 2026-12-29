@@ -1,0 +1,39 @@
+id,source,group,title,hotspot_pixels
+emsr830_vesuvius_italy_20250809,eu_scene,EMSR830,Mount Vesuvius / Campania (Italy),
+emsr921_aragon_20260811,eu_scene,EMSR921,Aragon / Jaca-Riglos (Spain),
+emsr833_patras_greece_20250812,eu_scene,EMSR833,Achaia / Patras (Greece),
+aude_corbieres_20250806,eu_scene,EFFIS,Ribaute / Corbieres (Aude) (France),
+emsr837_west_spain_20250815,eu_scene,EMSR837,Ourense / Zamora (NW Spain) (Spain),
+e107512_20261027T1250,mtg_val,107512,MTG-val event 107512 · e107512_20261027T1250,0
+e108804_20261103T0900,mtg_val,108804,MTG-val event 108804 · e108804_20261103T0900,23
+e108804_20261103T1030,mtg_val,108804,MTG-val event 108804 · e108804_20261103T1030,21
+e108804_20261103T1230,mtg_val,108804,MTG-val event 108804 · e108804_20261103T1230,13
+e108804_20261103T1430,mtg_val,108804,MTG-val event 108804 · e108804_20261103T1430,15
+e1704_20260403T1630,mtg_val,1704,MTG-val event 1704 · e1704_20260403T1630,2
+e1704_20260404T1330,mtg_val,1704,MTG-val event 1704 · e1704_20260404T1330,10
+e49609_20260706T1350,mtg_val,49609,MTG-val event 49609 · e49609_20260706T1350,0
+e49609_20260706T1420,mtg_val,49609,MTG-val event 49609 · e49609_20260706T1420,7
+e49609_20260706T1450,mtg_val,49609,MTG-val event 49609 · e49609_20260706T1450,2
+e63613_20260728T1430,mtg_val,63613,MTG-val event 63613 · e63613_20260728T1430,0
+e72238_20260809T1210,mtg_val,72238,MTG-val event 72238 · e72238_20260809T1210,6
+e72238_20260809T1240,mtg_val,72238,MTG-val event 72238 · e72238_20260809T1240,10
+e72238_20260809T1310,mtg_val,72238,MTG-val event 72238 · e72238_20260809T1310,9
+e77084_20260817T1140,mtg_val,77084,MTG-val event 77084 · e77084_20260817T1140,0
+e77084_20260817T1210,mtg_val,77084,MTG-val event 77084 · e77084_20260817T1210,2
+e77084_20260817T1240,mtg_val,77084,MTG-val event 77084 · e77084_20260817T1240,0
+e89455_20260913T1300,mtg_val,89455,MTG-val event 89455 · e89455_20260913T1300,9
+e89455_20260913T1500,mtg_val,89455,MTG-val event 89455 · e89455_20260913T1500,12
+e89455_20260913T1700,mtg_val,89455,MTG-val event 89455 · e89455_20260913T1700,13
+sardinia_villasimius_20250727,eu_scene_ext,EFFIS,Villasimius / Punta Molentis (Sardinia) (Italy),
+sardinia_villacidro_20250726,eu_scene_ext,EFFIS,Villacidro / Sud Sardegna (Italy),
+sardinia_arzana_20260828,eu_scene_ext,EFFIS,Arzana / Ogliastra (Sardinia) (Italy),
+emsr824_portugal_arouca_20250728,eu_scene_ext,EMSR824,Arouca / Northern Portugal (Portugal),
+emsr831_portugal_estrela_20250811,eu_scene_ext,EMSR831,Beiras e Serra da Estrela (Portugal),
+portugal_vouzela_20260703,eu_scene_ext,EFFIS,Vouzela / Caramulo (Portugal),
+emsr834_greece_chios_20250812,eu_scene_ext,EMSR834,Chios Island / Volissos (Greece),
+greece_crete_ierapetra_20250703,eu_scene_ext,EFFIS,Ierapetra / SE Crete (Greece),
+emsr918_greece_chalkidiki_20260813,eu_scene_ext,EMSR918,Chalkidiki / Siviri (Greece),
+turkey_izmir_20250629,eu_scene_ext,EFFIS,Izmir / Seferihisar (Turkey),
+turkey_bursa_20250726,eu_scene_ext,EFFIS,Bursa / Orhaneli-Kestel (Turkey),
+emsr913_spain_huelva_20260806,eu_scene_ext,EMSR913,Huelva / Andalusia (Spain),
+morocco_chefchaouen_20250812,eu_scene_ext,EFFIS,Chefchaouen / Rif (Morocco),
